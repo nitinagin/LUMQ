@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../rome-city-simulation.html',import.meta.url),'utf8');
+const start=html.indexOf('const missions='); const end=html.indexOf('const key=',start);
+assert.ok(start>=0 && end>start);
+const ctx=vm.createContext({});
+vm.runInContext(html.slice(start,end),ctx);
+const result=vm.runInContext(`(()=>{let count=0;for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=0;c<2;c++){let s=initial();for(const j of [a,b,c]){const before=s;s=advance(s,j);if(s.step!==before.step+1||s.stats.some(v=>!Number.isInteger(v)||v<0||v>100)||s.stats[0]>before.stats[0])throw Error('invalid transition');}if(s.step!==3)throw Error('incomplete');count++;}return count;})()`,ctx);
+assert.equal(result,8);console.log('Passed all 8 Rome decision paths');
